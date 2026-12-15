@@ -1,0 +1,8 @@
+timewise
+timewise.exe
+.vs/
+x64/
+Debug/
+Release/
+*.vcxproj*
+*.sln
