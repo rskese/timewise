@@ -1,0 +1,39 @@
+name: CI_CD
+
+# runs on every push to main, can also be started by hand from the Actions tab
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # needed to publish a release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Author info
+        env:
+          AUTHOR: ${{ github.event.head_commit.author.name }}
+          EMAIL: ${{ github.event.head_commit.author.email }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          echo "Автор коміту: $AUTHOR ($EMAIL)"
+          echo "Користувач GitHub: $GITHUB_ACTOR"
+          echo "Коміт: $GITHUB_SHA"
+          echo "Повідомлення: $MESSAGE"
+
+      - name: Build
+        run: g++ -std=c++17 *.cpp -o timewise
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "build-$GITHUB_RUN_NUMBER" timewise data.txt \
+            --title "TimeWise build $GITHUB_RUN_NUMBER" \
+            --notes "Автоматична збірка з коміту $GITHUB_SHA"
